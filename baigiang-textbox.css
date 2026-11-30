@@ -50,6 +50,7 @@
 .sl .tb-box.tbz-on.tb-img,.sl .tb-box.tbz-on:not([style*="background"]){background:#fff}
 .sl.tbz-sl .tb-over,.sl.tbz-sl .tb-host,.sl.tbz-sl .tb-layer{z-index:60}
 .sl.tbz-sl .bg-anno-svg{visibility:hidden}
+.sl.tbz-sl .tb-box:not(.tbz-on) .tb-zbtn{display:none}   /* đang phóng: ẩn nút ⤢ của khối khác */
 .sl.tbz-sl .tb-box.tbz-on .bg-anno-svg{visibility:visible}   /* nét vẽ TRÊN khối đang phóng vẫn hiện */
 .sl .tbz-dim{position:absolute;left:-3000px;top:-3000px;right:-3000px;bottom:-3000px;z-index:1;
   background:rgba(11,18,32,.6);pointer-events:auto}
@@ -214,3 +215,51 @@
 .sl .tb-swap.tb-swap-ed{text-decoration:underline dotted #E03E2D}
 .sl .tb-swap.tb-swap-ed::after{content:attr(data-sw);font-size:.5em;vertical-align:super;color:#E03E2D;
   font-weight:bold;margin-left:1px}
+
+/* ══ KHỐI CAROUSEL (js/baigiang-carousel.js) — bố cục băng chuyền dùng lại CSS .pm-car của pic-match ══ */
+.sl .tb-box.tb-carousel{padding:0}
+.sl .tb-box.tb-carousel > .pm-wrap{position:absolute;inset:0}
+.sl .tb-box.tb-carousel .tbc-one{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.sl .tb-box.tb-carousel .tbc-one > img{max-width:100%;max-height:100%;object-fit:contain;display:block;pointer-events:none;user-select:none}
+.sl .tb-box.tb-carousel .pm-cell > img{pointer-events:none;user-select:none}
+.sl .tb-over .tb-box.tb-carousel{pointer-events:auto}        /* trình chiếu: vuốt / bấm ảnh bên / nút ‹ › */
+#previewStage .tb-box.tb-carousel .pm-car-static .pm-cell{cursor:inherit}
+/* Card Carousel ở panel: danh sách ảnh kéo ⠿ để đổi thứ tự */
+.tbc-list{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.tbc-row{display:flex;align-items:center;gap:6px;padding:3px;border:1px solid var(--border);border-radius:4px;background:#fff;cursor:grab;touch-action:none}
+.tbc-row.on{border-color:var(--blue-primary);background:var(--blue-light)}
+.tbc-row .tbc-grip{color:var(--text-muted);font-size:14px;line-height:1;user-select:none}
+.tbc-row img{width:48px;height:34px;object-fit:cover;border-radius:3px;cursor:pointer}
+.tbc-row .tbc-lb{flex:1;min-width:0;font-weight:700;color:#B31B2B;cursor:pointer}
+.tbc-row .btn-sm{min-width:0;padding:0 6px}
+/* Kéo thả sắp thứ tự (dùng chung: card carousel + ảnh pic-match) */
+.bg-sorting{opacity:.55;outline:2px dashed var(--blue-primary);outline-offset:1px}
+body.bg-sort-on, body.bg-sort-on *{cursor:grabbing !important;user-select:none}
+.pm-thumbs[data-sort] > .pm-th{cursor:grab;touch-action:none}
+/* Trang chữ / bảng / video trong khối carousel (2026-11-16). Ô .pm-cell được pmCarWire đặt đúng cỡ theo data-r. */
+.sl .tb-box.tb-carousel .tbc-page{position:relative;width:100%;height:100%;box-sizing:border-box;overflow:hidden}
+.sl .tb-box.tb-carousel .tbc-tx{background:#fff;border:1px solid #d9d9d9;padding:.4em .6em;overflow-y:auto;overflow-x:hidden;font-size:calc(24px * var(--bgz,1))}
+.sl .tb-box.tb-carousel .tbc-tx::-webkit-scrollbar{width:4px}
+.sl .tb-box.tb-carousel .tbc-tx::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.sl .tbc-text{outline:none;min-height:100%;line-height:1.35;word-break:break-word}
+.sl .tbc-text p{margin:0 0 .3em}
+.sl .tbc-text ul,.sl .tbc-text ol{margin:0 0 .3em 1.2em;padding:0}
+.sl .tbc-text li{margin:0 0 .2em}
+.sl .tbc-text table.tb-tbl{width:100%;border-collapse:collapse;table-layout:fixed;margin:0 0 .3em}
+.sl .tbc-text table.tb-tbl td{border:1px solid #94A3B8;padding:.1em .35em;vertical-align:top;word-break:break-word}
+.sl .tbc-text table.tb-tbl td.tb-csel{box-shadow:inset 0 0 0 999px rgba(53,152,219,.28)}
+.sl .tb-box.tb-editing .tbc-text{cursor:text;user-select:text}
+.sl .tb-box.tb-carousel .tbc-vd{background:#000}
+.sl .tb-box.tb-carousel .tbc-vd > video{width:100%;height:100%;object-fit:contain;display:block}
+.sl .tb-box.tb-carousel .tbc-vph{display:flex;align-items:center;justify-content:center;color:#ddd;font-size:14px;text-align:center;padding:6px}
+#previewStage .tb-box.tb-carousel .tbc-vd > video{pointer-events:none}
+.sl .tb-box.tb-carousel .tbc-one{container-type:size}
+.sl .tb-box.tb-carousel .tbc-pbox{width:min(100cqw, calc(100cqh * var(--r)));height:min(100cqh, calc(100cqw / var(--r)))}
+.tbc-row .tbc-ic{width:48px;height:34px;flex:0 0 48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:3px;font-weight:700;color:var(--text-muted);cursor:pointer}
+.tbc-row .tbc-tx1{flex:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--text-muted);cursor:pointer}
+.tbc-row .tbc-ratio{width:auto;font-size:11px;height:22px;padding:0 2px}
+.tbc-row .tbc-tx1 + .tbc-lb{flex:0 0 auto}
+
+/* Ẩn đường kẻ bảng trong khối chữ (b.tblNoBd) — khung soạn giữ nét đứt mờ để còn thấy ô */
+.sl .tb-box.tb-tblnobd table.tb-tbl td{border-color:transparent}
+#previewStage .sl .tb-box.tb-tblnobd table.tb-tbl td{border:1px dashed rgba(148,163,184,.45)}

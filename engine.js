@@ -174,6 +174,21 @@ function wdSyncWord(inp){
 /* ── pmFitGrids — trích từ baigiang-soan.js ── */
 function pmFitGrids(root){
   if(!root || !root.querySelectorAll) return;
+  // Ô CÓ VỊ TRÍ RIÊNG (.pm-pins): ảnh vẽ object-fit:contain nên phần HÌNH THẬT có thể nhỏ hơn khung <img>
+  // (dải trống trên/dưới khi ảnh bị giới hạn bề ngang). u,v là % của HÌNH THẬT ⇒ đặt lớp .pm-pins trùng
+  // đúng phần hình (đơn vị CSS chưa transform ⇒ đúng cả khi slide/băng chuyền đang scale). Đo lại khi ảnh
+  // nạp xong / đổi cỡ. ⚠ Phải khớp phép tính picRect() trong wirePicMatch và pmMeasure().
+  root.querySelectorAll('.pm-pins').forEach(p=>{
+    const im=p.parentElement && p.parentElement.querySelector(':scope > img'); if(!im) return;
+    const fit=()=>{ const W=im.clientWidth, H=im.clientHeight, nw=im.naturalWidth, nh=im.naturalHeight;
+      if(!W || !H || !nw || !nh) return;
+      const s=Math.min(W/nw, H/nh), w=nw*s, h=nh*s;
+      p.style.cssText='left:'+(im.offsetLeft+(W-w)/2).toFixed(1)+'px;top:'+(im.offsetTop+(H-h)/2).toFixed(1)+'px;width:'
+        +w.toFixed(1)+'px;height:'+h.toFixed(1)+'px;right:auto;bottom:auto'; };
+    if(!im.complete) im.addEventListener('load',fit,{once:true});
+    fit();
+    if(!p._pinRO && typeof ResizeObserver==='function'){ p._pinRO=new ResizeObserver(fit); p._pinRO.observe(im); }
+  });
   root.querySelectorAll('.pm-grid.pm-r2,.pm-grid.pm-r3').forEach(g=>{
     const chk=()=>{ g.classList.remove('pm-fit'); if(g.scrollHeight>g.clientHeight+1) g.classList.add('pm-fit'); };
     const cho=[...g.querySelectorAll('img')].filter(i=>!i.complete);
@@ -192,7 +207,7 @@ function pmFlipWire(root){
     if(!cells.length) return;
     // Thẻ nằm TRONG ô ảnh (inset 0), đứng TRƯỚC .pm-slots ⇒ ô thả của ảnh nổi trên thẻ. Không phải đo.
     const cards=cells.map((cell,j)=>{ const c=document.createElement('div'); c.className='pm-card'; c.dataset.j=j;
-      c.innerHTML='<span>?</span>'; cell.insertBefore(c, cell.querySelector('.pm-slots')); return c; });
+      c.innerHTML='<span>?</span>'; cell.insertBefore(c, cell.querySelector('.pm-slots, .pm-pins')); return c; });
     const imgOf=j=>cells[j].querySelector('img');
     // Ô CŨ chưa gắn ảnh (toạ độ % của khung) ⇒ gán theo hình học: tâm ô rơi vào ảnh nào, không trúng → gần nhất.
     const free=[...wrap.querySelectorAll('.pm-box:not(.pm-anch)')];
@@ -220,7 +235,11 @@ function pmFlipWire(root){
       freeOwn.forEach((j,b)=>{ if(boxesOf[j]) boxesOf[j].push(b); });
       cards.forEach((c,j)=>{
         const bx=boxesOf[j];
-        const done=bx.length ? bx.every(b=>b.querySelector('.ww-chip')) : seen.has(j);
+        // Ẩn viền (.pm-nob) trong chế độ thả vào ảnh: không đòi đủ số từ (sẽ lộ số đáp án) — có từ là giữ ngửa.
+        const real=bx.filter(b=>!b.classList.contains('pm-extra'));
+        const done=wrap.classList.contains('pm-dropimg') && wrap.classList.contains('pm-nob')
+          ? bx.some(b=>b.querySelector('.ww-chip'))
+          : real.length ? real.every(b=>b.querySelector('.ww-chip')) : seen.has(j);
         const pin=bx.some(b=>b.dataset.shown);
         const open=all || pin || done || j===wrap._pmOpen;
         c.classList.toggle('open',open);
@@ -261,14 +280,21 @@ function pmCarWire(root){
     const n=cells.length, SC=[1,.72,.52], DIM=[0,.5,.75];
     const narrow=()=>canvas.clientWidth>0 && canvas.clientWidth<520;
     const POS=()=>narrow()?[0,.42,.5,.62]:[0,.33,.44,.6];
-    const MAXW=()=>narrow()?.72:.5;
+    // data-maxw (khối carousel 'lấp đầy khung'): ảnh giữa được rộng tới phần đó của khung, mặc định 50%/72%.
+    const MAXW=()=>{ const m=+wrap.dataset.maxw; return m>0 ? m : (narrow()?.72:.5); };
+    // .pm-car-static (khối carousel ở khung SOẠN): chỉ vẽ bố cục tại ảnh data-act, không nút/vuốt —
+    // bấm/kéo trên khối là chọn/di chuyển khối. data-act = ảnh đứng giữa lúc dựng (khối carousel theo nhịp).
+    const stat=wrap.classList.contains('pm-car-static');
+    // Tỉ lệ rộng/cao của một ô: trang chữ/bảng/video (khối carousel) khai data-r, ảnh lấy theo ảnh thật.
+    const cellR=c=>{ const r=+c.dataset.r; if(r>0) return r;
+      const im=c.querySelector('img'); return im && im.naturalWidth && im.naturalHeight ? im.naturalWidth/im.naturalHeight : 4/3; };
     const nav=document.createElement('div'); nav.className='pm-car-nav no-click-nav';
     nav.innerHTML='<button type="button" class="pm-car-prev" aria-label="Ảnh trước">‹</button>'
       +'<div class="pm-car-dots">'+cells.map((c,j)=>'<button type="button" data-j="'+j+'" aria-label="Ảnh '+(j+1)+'"></button>').join('')+'</div>'
       +'<button type="button" class="pm-car-next" aria-label="Ảnh sau">›</button>';
-    canvas.appendChild(nav);
+    if(!stat) canvas.appendChild(nav);
     const dots=[...nav.querySelectorAll('.pm-car-dots button')];
-    let act=0;
+    let act=Math.max(0,Math.min(n-1,(+wrap.dataset.act)|0));
     // Bố cục khi ảnh a ở giữa: toạ độ x (px, tâm khung = 0), tỉ lệ, độ đậm cho từng ảnh.
     const layoutAt=a=>{
       const W=canvas.clientWidth||1, P=POS();
@@ -293,16 +319,31 @@ function pmCarWire(root){
       grid.classList.remove('pm-car-drag'); apply(act);
       dots.forEach((d,k)=>d.classList.toggle('on',k===act));
       nav.querySelector('.pm-car-prev').disabled=act===0; nav.querySelector('.pm-car-next').disabled=act===n-1;
-      if(moved) clearInk(); };
+      if(moved){ clearInk();                                       // trang video rời khỏi giữa ⇒ dừng
+        cells.forEach((c,k)=>{ if(k!==act) c.querySelectorAll('video').forEach(v=>{ try{ v.pause(); }catch(_){ } }); }); } };
     wrap._pmCarGo=go;
+    if(stat){
+      const size0=()=>{ const H=Math.max(1,grid.clientHeight-8), W=canvas.clientWidth*MAXW();
+        cells.forEach(c=>{ const r=cellR(c), h=Math.min(H, W/r);
+          c.style.height=h.toFixed(1)+'px'; c.style.maxWidth=(MAXW()*100+1)+'%';
+          if(+c.dataset.r>0) c.style.width=(h*r).toFixed(1)+'px'; }); };
+      const re=()=>{ size0(); grid.classList.add('pm-car-drag'); apply(act); };
+      cells.forEach(c=>{ const im=c.querySelector('img'); if(im && !im.complete) im.addEventListener('load',re); });
+      if(typeof ResizeObserver==='function') new ResizeObserver(re).observe(canvas);
+      re(); return;
+    }
     nav.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t) return; e.stopPropagation();
       if(t.classList.contains('pm-car-prev')) go(act-1); else if(t.classList.contains('pm-car-next')) go(act+1);
       else if(t.dataset.j!=null) go(+t.dataset.j); });
     // Vuốt: bấm xuống trên vùng ảnh (không phải chip/ô thả/nút), rê ngang > 8px ⇒ ảnh chạy theo tay.
     let sw=null, swiped=false;
     const step=()=>Math.max(80, (cells[act].offsetWidth||200)*.6);
+    // BẬT BÚT (player.anno-draw) ⇒ KHOÁ băng chuyền: không vuốt, không bấm ảnh bên — để viết/vẽ lên trang.
+    // Nút ‹ › vẫn bấm được (bút vẽ loại trừ .pm-car-nav); nhịp bấm vẫn đổi trang như thường.
+    const penOn=()=>!!(wrap.closest && wrap.closest('.anno-draw'));
     canvas.addEventListener('pointerdown',e=>{
-      if(e.button>0 || (e.target.closest && e.target.closest('.ww-chip,.ww-drop,.pm-car-nav'))) return;
+      if(penOn()) return;
+      if(e.button>0 || (e.target.closest && e.target.closest('.ww-chip,.ww-drop,.pm-car-nav,.vb-bar'))) return;
       sw={x:e.clientX, y:e.clientY, id:e.pointerId, on:false}; swiped=false;
     });
     canvas.addEventListener('pointermove',e=>{
@@ -320,28 +361,41 @@ function pmCarWire(root){
     // Sau khi vuốt: nuốt cú click (không lật thẻ, không chọn ảnh). Bấm ảnh bên cạnh ⇒ đưa ảnh đó vào giữa.
     canvas.addEventListener('click',e=>{
       if(swiped){ swiped=false; e.stopPropagation(); e.preventDefault(); return; }
+      if(penOn()) return;
       const c=e.target.closest && e.target.closest('.pm-cell'); if(!c) return;
       const j=+c.dataset.j; if(j!==act){ e.stopPropagation(); e.preventDefault(); go(j); }
     },true);
     // Vuốt trên ảnh KHÔNG được tính là vuốt đổi slide (§32.16.1).
     canvas.addEventListener('touchend',e=>{ if(swiped) e.stopPropagation(); });
     // Đang kéo chip từ: giữ ở mép trái/phải khung ảnh ~0,6s ⇒ tự sang ảnh kế (lặp lại nếu vẫn giữ).
-    let edgeT=null, edgeDir=0;
+    // edgeArm: chỉ bật sau khi chip đã vào TRÊN ảnh giữa — kéo từ bảng từ Trái/Phải vào phải đi ngang qua
+    // vùng ảnh bên, chưa "lên" ảnh giữa thì không được tính là giữ ở mép.
+    let edgeT=null, edgeDir=0, edgeArm=false;
     const stopEdge=()=>{ if(edgeT){ clearTimeout(edgeT); edgeT=null; } edgeDir=0; };
     wrap.addEventListener('pointermove',e=>{
       if(!document.querySelector('.ww-ghost')){ stopEdge(); return; }
-      const r=canvas.getBoundingClientRect(), z=Math.max(30, r.width*.1);
-      const inY=e.clientY>=r.top && e.clientY<=r.bottom;
-      const dir=!inY?0:(e.clientX<r.left+z?-1:(e.clientX>r.right-z?1:0));
+      // Vùng mép = phần khung NGOÀI ảnh giữa (ảnh bên). Đang ở TRÊN ảnh giữa (kể cả sát mép ảnh — ảnh giữa
+      // lấp đầy khung) thì KHÔNG bao giờ đổi ảnh; ảnh giữa phủ gần hết khung thì chỉ còn dải 14px sát mép khung.
+      const r=canvas.getBoundingClientRect();
+      // Con trỏ phải nằm TRONG khung ảnh (bảng từ đặt Trái/Phải nằm ngay cạnh khung — vừa nhấc chip
+      // khỏi bảng từ đã bị tính là "ở mép" ⇒ ảnh tự chuyển).
+      const inY=e.clientY>=r.top && e.clientY<=r.bottom && e.clientX>=r.left && e.clientX<=r.right;
+      const ac=cells[act], cr=ac?ac.getBoundingClientRect():null;
+      const L=Math.max(r.left+14, cr?cr.left:r.left+r.width*.1), R=Math.min(r.right-14, cr?cr.right:r.right-r.width*.1);
+      if(inY && cr && e.clientX>=cr.left && e.clientX<=cr.right && e.clientY>=cr.top && e.clientY<=cr.bottom) edgeArm=true;
+      const dir=(!inY||!edgeArm)?0:(e.clientX<L?-1:(e.clientX>R?1:0));
       if(dir!==edgeDir){ stopEdge(); edgeDir=dir;
         if(dir){ const tick=()=>{ go(act+edgeDir); edgeT=setTimeout(tick,700); }; edgeT=setTimeout(tick,600); } }
     },true);
-    wrap.addEventListener('pointerup',stopEdge,true); wrap.addEventListener('pointercancel',stopEdge,true);
+    const endEdge=()=>{ stopEdge(); edgeArm=false; };
+    wrap.addEventListener('pointerup',endEdge,true); wrap.addEventListener('pointercancel',endEdge,true);
+    document.addEventListener('pointerup',endEdge,true);
     // Khung mỗi ảnh = ĐÚNG cỡ ảnh (cao tối đa = khung, rộng tối đa MAXW khung) ⇒ ô thả nằm trên ảnh,
     // không rơi xuống khoảng trống dưới ảnh ngang.
     const size=()=>{ const H=Math.max(1,grid.clientHeight-8), W=canvas.clientWidth*MAXW();
-      cells.forEach(c=>{ const im=c.querySelector('img'), r=im && im.naturalWidth && im.naturalHeight ? im.naturalWidth/im.naturalHeight : 4/3;
-        c.style.height=Math.min(H, W/r).toFixed(1)+'px'; c.style.maxWidth=(MAXW()*100+1)+'%'; }); };
+      cells.forEach(c=>{ const r=cellR(c), h=Math.min(H, W/r);
+        c.style.height=h.toFixed(1)+'px'; c.style.maxWidth=(MAXW()*100+1)+'%';
+        if(+c.dataset.r>0) c.style.width=(h*r).toFixed(1)+'px'; }); };
     // Khung vừa từ ẨN (cao/rộng 0 — trang web dựng slide trong khung ẩn) sang HIỆN: đặt vị trí NGAY,
     // không chạy hiệu ứng trượt từ giữa ra.
     let lastW=canvas.clientWidth;
@@ -353,7 +407,7 @@ function pmCarWire(root){
     wrap._pmCarRelayout=relayout;                             // trang web gọi lại khi khung slide vừa HIỆN
     let rafRO=0;                                               // dồn về khung hình sau: tránh cảnh báo "ResizeObserver loop"
     if(typeof ResizeObserver==='function') new ResizeObserver(()=>{ cancelAnimationFrame(rafRO); rafRO=requestAnimationFrame(relayout); }).observe(canvas);
-    size(); go(0);
+    size(); go(act);
   });
 }
 
@@ -372,11 +426,23 @@ function wireWordWeb(root){
       const el=document.elementFromPoint(e.clientX,e.clientY);
       if(ghost) ghost.style.display='';
       if(!el) return null;
+      // Ghép từ với ảnh "thả vào ảnh, tự xếp": cả ảnh là đích. Trúng ô TRỐNG thì vào ô đó, không thì trả
+      // về chính khung ảnh (.pm-cell) — lúc thả mới chọn/tạo ô. Băng chuyền chỉ ảnh giữa, lật thẻ chỉ ảnh ngửa.
+      if(wrap.classList.contains('pm-dropimg')){
+        const pic=el.closest && el.closest('.pm-cell');
+        if(pic && wrap.contains(pic)){
+          if(wrap.classList.contains('pm-car') && !pic.classList.contains('pm-car-act')) return null;
+          const card=pic.querySelector('.pm-card'); if(card && !card.classList.contains('open')) return null;
+          const b=el.closest('.ww-drop');
+          return (b && !b.querySelector('.ww-chip') && !b.dataset.shown) ? b : pic;
+        }
+        return (el.closest && el.closest('.ww-bank')) ? bank : null;
+      }
       const cell=el.closest && el.closest('.ww-drop'); if(cell) return cell;
       if(el.closest && el.closest('.ww-bank')) return bank;
       return null;
     }
-    function clearHot(){ wrap.querySelectorAll('.ww-drop-hot').forEach(c=>c.classList.remove('ww-drop-hot')); }
+    function clearHot(){ wrap.querySelectorAll('.ww-drop-hot,.pm-cell-hot').forEach(c=>c.classList.remove('ww-drop-hot','pm-cell-hot')); }
     function cleanup(){ if(ghost){ ghost.remove(); ghost=null; } if(drag) drag.classList.remove('ww-dragging'); drag=null; clearHot(); }
     wrap.addEventListener('pointerdown',e=>{
       const chip=e.target.closest && e.target.closest('.ww-chip');
@@ -395,10 +461,16 @@ function wireWordWeb(root){
       if(!drag) return; e.preventDefault(); moveGhost(e);
       clearHot(); const t=targetUnder(e);
       if(t && t.classList.contains('ww-drop') && !t.querySelector('.ww-chip')) t.classList.add('ww-drop-hot');
+      if(t && t.classList.contains('pm-cell')) t.classList.add('pm-cell-hot');
     });
     function drop(e){
       if(!drag) return; e.preventDefault();
       let t=targetUnder(e);
+      if(wrap.classList.contains('pm-dropimg')){
+        if(wrap.querySelector('.pm-box[data-graded]')) t=null;           // đã chấm ⇒ không thả thêm
+        else if(t && t.classList.contains('pm-cell'))
+          t = t.contains(drag) ? null : pmFreeBox(t);                    // thả lại đúng ảnh đang đứng = không đổi
+      }
       // Ô GV đã HÉ LỘ đáp án (§32.27.1) → khoá, không cho thả đè lên (chip trong đó là .locked).
       if(t && t.classList && t.classList.contains('ww-drop') && (t.dataset.shown || t.querySelector('.ww-chip.locked'))) t=null;
       if(t){
@@ -411,10 +483,22 @@ function wireWordWeb(root){
         drag.classList.remove('ok','bad');
       }
       cleanup();
+      wrap.querySelectorAll('.pm-box.pm-extra:empty').forEach(b=>b.remove());   // ô tạo thêm đã trống ⇒ bỏ
     }
     wrap.addEventListener('pointerup',drop);
     wrap.addEventListener('pointercancel',()=>cleanup());
   });
+}
+
+/* ── pmFreeBox — trích từ baigiang-soan.js ── */
+function pmFreeBox(cell){
+  let box=[...cell.querySelectorAll('.pm-box')].find(b=>!b.querySelector('.ww-chip') && !b.dataset.shown);
+  if(box) return box;
+  let slots=cell.querySelector('.pm-slots');
+  if(!slots){ slots=cell.ownerDocument.createElement('div'); slots.className='pm-slots'; cell.appendChild(slots); }
+  box=cell.ownerDocument.createElement('div'); box.className='ww-drop pm-box pm-anch pm-extra';
+  slots.appendChild(box);
+  return box;
 }
 
 /* ── wireKp7 — trích từ baigiang-soan.js ── */

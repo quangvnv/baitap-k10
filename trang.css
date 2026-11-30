@@ -427,6 +427,7 @@ select.o {
   .san .sl .bw-wrap {
     width: auto !important; margin-left: 0 !important; margin-right: 0 !important;
     max-width: 100% !important; min-width: 0 !important;
+    height: auto !important; margin-top: 0 !important;   /* chiều cao khung (match-line) cũng tính cho 960×540 */
   }
   .san .sl .kp7-content, .san .sl .cloze-content, .san .sl .gf-wrap, .san .sl .wc-body {
     overflow-wrap: anywhere;
@@ -546,9 +547,11 @@ select.o {
     width: 100% !important; height: auto !important; max-height: 40vh; object-fit: contain;
   }
   .san .sl .pm-wrap:not(.pm-one):not(.pm-car):not(:has(.pm-box:not(.pm-anch))) .pm-slots {
-    position: static !important; transform: none !important; max-width: 100%; width: 100%; margin-top: 4px;
+    position: static !important; transform: none !important; max-width: 100%; width: 100%; max-height: none !important; margin-top: 4px;
   }
   .san .sl .pm-wrap:not(.pm-one):not(.pm-car):not(:has(.pm-box:not(.pm-anch))) .pm-box { width: 100%; min-width: 0; min-height: 34px; }
+  /* Ô CÓ VỊ TRÍ RIÊNG trên ảnh (.pm-pins, b.u/b.v): vẫn đè lên ảnh đúng chỗ, KHÔNG xếp xuống dưới. */
+  .san .sl .pm-wrap .pm-pins > .pm-box { width: auto !important; min-width: 56px; min-height: 26px; max-width: 90%; }
   .san .sl .pm-wrap .ww-chip { white-space: normal; max-width: 100%; text-align: center; }
   .san .sl .pm-wrap:not(.pm-one):not(.pm-car):not(:has(.pm-box:not(.pm-anch))) .ww-bank {
     position: sticky !important; top: var(--tt-h, 58px); z-index: 5;

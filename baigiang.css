@@ -715,7 +715,7 @@ html,body{height:100vh;overflow:hidden;overscroll-behavior-x:none;font-family:va
 .player.anno-draw .gf-foot-block,.player.anno-draw .pptx-text,.player.anno-draw .ws-box,
 .player.anno-draw .kp7-passage,.player.anno-draw .kp7-bank,.player.anno-draw .cw-side,.player.anno-draw .cw-left,
 .player.anno-draw .pptx-tbl-el td,.player.anno-draw .mt-body,.player.anno-draw .ro-list,
-.player.anno-draw .wc-body,.player.anno-draw .nl-body,.player.anno-draw .vf-body,.player.anno-draw .sw8-body,.player.anno-draw .sw9-body,.player.anno-draw .tb-text{touch-action:none}
+.player.anno-draw .wc-body,.player.anno-draw .nl-body,.player.anno-draw .vf-body,.player.anno-draw .sw8-body,.player.anno-draw .sw9-body,.player.anno-draw .tb-text,.player.anno-draw .tbc-text{touch-action:none}
 /* BẬT BÚT → CẢ SLIDE không nhận cử chỉ cuộn/phóng native của 1 ngón (bug 26/10/2026: vẽ khung lên ẢNH
    trên bảng thông minh chỉ ra một đoạn ngắn rồi đứt — trình duyệt giành cử chỉ thành cuộn ⇒ pointercancel;
    chuột không dính vì touch-action chỉ áp cho cảm ứng). Danh sách vùng chữ ở trên không phủ ảnh/khối pptx/
@@ -1023,26 +1023,38 @@ html,body{height:100vh;overflow:hidden;overscroll-behavior-x:none;font-family:va
    .bg-overlay là đủ; hộp uiConfirm (z9950) vẫn nổi trên (§31).
    Width CỘT của bảng mốc nằm ở table.css (§7), không viết ở đây. */
 .bg-box--md{width:640px;max-width:94vw;height:min(80vh,540px)}
-.bg-box.bmkp-box{width:85vw;max-width:85vw;height:85vh}       /* popup Mốc & cắt audio: rộng cho dạng sóng */
+.bg-box.bmkp-box{width:90vw;max-width:90vw;height:90vh}       /* popup Mốc & cắt audio: rộng cho dạng sóng */
 /* Khung dạng sóng #bmkWave: style do js/audio-wave.js tự tiêm (.aw-*) — dùng chung với popup Cắt audio QB. */
 .bmkp-zoom{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}
 /* Hàng SỬA âm thanh (baigiang-bmk-wave.js) */
-.bmkp-ed{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex-shrink:0}
+/* LUÔN MỘT HÀNG: nhãn dài (đang chọn đoạn…) co lại + dấu … — xuống hàng là dạng sóng bị co theo. */
+.bmkp-ed{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;flex-shrink:0}
+.bmkp-ed > button{flex-shrink:0;white-space:nowrap}
 .bmkp-ed .grow{margin-left:auto}
 .bmkp-ed button:disabled{opacity:.45;cursor:not-allowed}
 .bmkp-ed-sep{width:1px;height:20px;background:var(--border);margin:0 2px}
-.bmkp-ed-lb{font-size:12.5px;color:var(--text-muted);margin-left:4px}
+.bmkp-ed-lb{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--text-muted);margin-left:4px}
 .bmkp-zoom-lb{font-size:12px;color:var(--text-muted);min-width:34px;text-align:center}
 .bmkp-bar-view{position:absolute;top:50%;height:14px;transform:translateY(-50%);border:1.5px solid var(--blue-primary);
   border-radius:3px;background:rgba(26,111,191,.08);display:none;pointer-events:none}
 .bmkp-body{flex:1;min-height:0;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+/* Popup Mốc & cắt audio (2026-11-16): trên = dạng sóng (giãn) + thanh phát + hàng sửa; bảng mốc dưới tự cuộn.
+   Sóng âm cao 4/3 so với bản "khối trên = 1/3 popup": phần cố định (thanh tua 32 + hàng sửa ~28 + 2 gap 16 ≈ 76px)
+   giữ nguyên ⇒ khối = 4/9 popup − 76/3 px. */
+.bmkp-top{flex:0 0 calc(44.444% - 25px);min-height:200px;display:flex;flex-direction:column;gap:8px}
+.bmkp-top #bmkWave.aw-box{flex:1 1 0;height:auto;min-height:80px}
+.bmkp-tbl{flex:1 1 0;min-height:80px}
+/* 2 tab Mốc / Script (2026-11-15): khung bọc mỗi tab chia phần còn lại của popup, bảng bên trong tự cuộn */
+.bmkp-pane{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:8px}
+#bmkTabs .btn.on{background:var(--blue-primary,#1A6FBF);color:#fff;border-color:var(--blue-primary,#1A6FBF)}
 /* Thanh phát tự vẽ: nền xám = cả file · dải XANH = đoạn giữa điểm đầu–điểm cuối (đoạn sẽ phát khi
    giảng) · lớp phủ tối = phần đã nghe · chấm tròn LUÔN hiện, kéo được để tua. */
 .bmkp-tp{display:flex;align-items:center;gap:8px;height:32px;flex-shrink:0}
 .bmkp-tp-btn{width:28px;height:28px;padding:0;flex-shrink:0;border:1px solid var(--border);
   border-radius:5px;background:#fff;color:var(--blue-primary);cursor:pointer;font-size:11px;line-height:1}
 .bmkp-tp-btn:hover{background:var(--blue-light);border-color:var(--blue-primary)}
-.bmkp-tp-time{font-size:12px;color:var(--text-muted);white-space:nowrap;min-width:82px;text-align:right}
+/* Ô thời gian BỀ RỘNG CỐ ĐỊNH (chữ số đều nhau) — đủ "99:59.9 / 99:59.9"; co giãn theo chữ số làm nút bên phải nhảy qua lại */
+.bmkp-tp-time{font-size:12px;color:var(--text-muted);white-space:nowrap;flex:0 0 auto;width:16ch;text-align:right;font-variant-numeric:tabular-nums}
 .bmkp-bar{position:relative;flex:1;height:22px;cursor:pointer;touch-action:none}
 .bmkp-bar-track,.bmkp-bar-trim,.bmkp-bar-done{position:absolute;top:50%;height:6px;
   border-radius:3px;transform:translateY(-50%);pointer-events:none}
@@ -1352,6 +1364,18 @@ html,body{height:100vh;overflow:hidden;overscroll-behavior-x:none;font-family:va
 .pm-slots{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);display:flex;flex-direction:column;
   align-items:center;gap:4px;max-width:calc(100% - 8px);z-index:1}
 .pm-slots > .pm-box{position:relative;transform:none;max-width:100%}
+/* CẠNH DƯỚI ẢNH (.pm-edge): các từ xếp thành HÀNG ở đáy ảnh, đầy hàng thì lên hàng trên. Vùng .pm-slots
+   không bắt chuột (thả/lật xuyên xuống ảnh), chỉ ô bắt. */
+.pm-wrap.pm-edge .pm-slots{left:4px;right:4px;transform:none;max-width:none;max-height:calc(100% - 10px);
+  flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:flex-end;pointer-events:none}
+.pm-wrap.pm-edge .pm-slots > .pm-box{pointer-events:auto}
+.pm-wrap.pm-edge .pm-grid[style*="--pmz"] .pm-slots{transform:scale(calc(1 / var(--pmz,1)));transform-origin:50% 100%}
+.ww-live .pm-cell.pm-cell-hot{outline:2px solid var(--blue-primary);outline-offset:-2px}   /* thả vào ảnh: ảnh sẽ nhận từ */
+/* Ô CÓ VỊ TRÍ RIÊNG trên ảnh (b.u,b.v — % của ảnh): lớp phủ kín ảnh, ô neo tâm vào (u%,v%). Lớp không bắt
+   chuột (vuốt/lật thẻ xuyên qua), chỉ ô thả bắt. Lưới phóng to (--pmz) ⇒ co ngược ô giữ cỡ chip. */
+.pm-pins{position:absolute;inset:0;z-index:1;pointer-events:none}
+.pm-pins > .pm-box{pointer-events:auto;max-width:90%}
+.pm-grid[style*="--pmz"] .pm-pins > .pm-box{transform:translate(-50%,-50%) scale(calc(1 / var(--pmz,1)))}
 /* NHÃN ẢNH A/B/C (S.pmLbl): ô vuông đỏ chữ trắng ở góc trái-trên ảnh; nổi trên thẻ lật, không bắt chuột.
    Lưới phóng to (--pmz) thì co ngược để nhãn giữ cỡ. */
 .pm-lbl{position:absolute;left:0;top:0;z-index:2;min-width:26px;height:26px;padding:0 5px;box-sizing:border-box;
@@ -1367,6 +1391,11 @@ html,body{height:100vh;overflow:hidden;overscroll-behavior-x:none;font-family:va
    (Chip đã thả vào ô vẫn có nền trắng của .ww-chip — đó là cái cần đọc được.) */
 .ww-live .pm-box:empty{border:1.5px dashed #1A6FBF;background:transparent}
 .ww-live .pm-box.ww-drop-hot:empty{border-color:var(--blue-primary);background:rgba(235,244,255,.55)}
+/* ẨN VIỀN Ô THẢ (S.pmNoBorder ⇒ .pm-nob): ô đặt đúng chỗ trong suốt, chỉ sáng khi rê từ vào; ô cạnh dưới
+   ảnh thì ẩn hẳn (thả thẳng lên ảnh). */
+.ww-live.pm-nob .pm-box:empty{border-color:transparent;background:transparent}
+.ww-live.pm-nob .pm-box.ww-drop-hot:empty{border-color:var(--blue-primary);background:rgba(235,244,255,.55)}
+.pm-wrap.pm-nob.pm-dropimg .pm-box:empty{display:none}
 /* CHẾ ĐỘ LẬT THẺ (S.pmFlip, chỉ khi chiếu) — thẻ do pmFlipWire() chèn VÀO .pm-cell của từng ảnh (phủ
    kín ảnh), đứng TRƯỚC .pm-slots ⇒ ô thả (đã lật) nổi trên thẻ. */
 .pm-card{position:absolute;inset:-1px;pointer-events:auto;cursor:pointer;container-type:size;border-radius:6px;
@@ -1386,6 +1415,7 @@ html,body{height:100vh;overflow:hidden;overscroll-behavior-x:none;font-family:va
    này thì ảnh giữa không bao giờ rộng quá nửa khung (ảnh bị viền trắng trên/dưới). */
 .pm-wrap.pm-car .pm-canvas{overflow:hidden}
 .pm-wrap.pm-car .pm-grid{display:block;bottom:30px;overflow:visible;touch-action:pan-y}
+.player.anno-draw .pm-wrap.pm-car .pm-grid,.player.anno-draw .tb-carousel .tbc-tx{touch-action:none}   /* bật bút: kéo ngón tay = vẽ, không cuộn/vuốt */
 .pm-wrap.pm-car .pm-grid > .pm-cell{position:absolute;left:50%;top:50%;height:calc(100% - 8px);max-width:50%;width:max-content;
   transform:translate(-50%,-50%);transition:transform .35s ease,opacity .35s ease;will-change:transform;cursor:pointer}
 .pm-wrap.pm-car .pm-grid.pm-car-drag > .pm-cell{transition:none}
@@ -1394,6 +1424,8 @@ html,body{height:100vh;overflow:hidden;overscroll-behavior-x:none;font-family:va
 .pm-wrap.pm-car .pm-grid.pm-car-drag > .pm-cell::after{transition:none}
 .pm-wrap.pm-car .pm-grid > .pm-cell.pm-car-act{cursor:default;box-shadow:0 4px 14px rgba(0,0,0,.22)}
 .pm-wrap.pm-car .pm-grid > .pm-cell:not(.pm-car-act) .pm-slots,
+.pm-wrap.pm-car .pm-grid > .pm-cell:not(.pm-car-act) .pm-slots > .pm-box,
+.pm-wrap.pm-car .pm-grid > .pm-cell:not(.pm-car-act) .pm-pins > .pm-box,
 .pm-wrap.pm-car .pm-grid > .pm-cell:not(.pm-car-act) .pm-card{pointer-events:none}
 .pm-car-nav{position:absolute;left:0;right:0;bottom:0;height:28px;display:flex;align-items:center;justify-content:center;gap:10px;z-index:30}
 .pm-car-nav > button{width:34px;height:26px;border:1px solid var(--border);border-radius:6px;background:#fff;
@@ -1732,6 +1764,9 @@ html,body{height:100vh;overflow:hidden;overscroll-behavior-x:none;font-family:va
 .sl .bw-wrap:hover .bw-rh{opacity:1}
 .sl .bw-rh-w{left:-5px}
 .sl .bw-rh-e{right:-5px}
+.sl .bw-rh-n,.sl .bw-rh-s{left:50%;transform:translateX(-50%);cursor:ns-resize}   /* chiều cao (match-line) */
+.sl .bw-rh-n{top:-5px}
+.sl .bw-rh-s{top:auto;bottom:-5px}
 #previewStage.bg-capturing .bw-rh{display:none!important}   /* chụp ảnh mẫu (nút 📷) → ảnh sạch */
 .bw-hint{font-size:11px;line-height:1.45;color:var(--text-muted)}
 

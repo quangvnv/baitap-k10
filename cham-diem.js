@@ -246,6 +246,22 @@
         return { html: h, dapAn: answers.length ? { kieu: 'chiSo', answers } : null };
       }
 
+      /* ── Ghép từ với ảnh "thả vào ảnh, tự xếp" (.pm-dropimg, §32.15): đáp án = (ảnh, từ). Khóa nhớ ô
+         thuộc ảnh thứ mấy. Ẩn viền (.pm-nob) thì cắt luôn các ô rỗng ⇒ HTML không lộ số từ mỗi ảnh. */
+      case 'pic-match': if (/class="[^"]*\bpm-dropimg\b/.test(h)) {
+        const anh = timThe(h, 'pm-cell').map(x => x.vt);
+        const o = timThe(h, 'pm-box');
+        const answers = o.map(x => docAttr(x.the, 'data-ans') || '');
+        const cells = o.map(x => anh.filter(v => v < x.vt).length - 1);
+        if (/class="[^"]*\bpm-nob\b/.test(h)) {
+          catKhoi(h, 'pm-box').slice().reverse().forEach(k => { h = h.slice(0, k.vt) + h.slice(k.het); });
+        } else {
+          h = quetThe(h, 'pm-box', (the) => datAttr(the, 'data-ans', ''));
+        }
+        return { html: h, dapAn: answers.length ? { kieu: 'nhom', answers, cells } : null };
+      }
+      /* falls through — ô đặt đúng chỗ: chấm từng ô như các dạng thả chip */
+
       /* ── Điền chuỗi / thả chip: đáp án là CHỮ ở data-ans ──────────────────────────────── */
       case 'ket-reading-part7': case 'ket-reading-part3-16-20': case 'gap-fill': case 'pic-match': case 'spk-reading-part6': case 'ket-reading-part8': {
         const answers = [];
@@ -451,6 +467,7 @@
       case 'tapHop': return da.webs.reduce((s, w) => s + w.length, 0);   // ước lượng: số ô ≈ số đáp án
       case 'chonTu': return da.dung.filter(Boolean).length;
       case 'gach': return da.x.length;
+      case 'nhom': return da.answers.length;
       case 'oChu': return da.answers.length;
     }
     return 0;
@@ -504,6 +521,13 @@
         if (!Array.isArray(baiLam)) return ketQua(dapAn.x.map(() => false));
         return ketQua(dapAn.x.map((c, i) => (bl[i] === 1) === (c === 1)));
 
+      /* pic-match thả vào ảnh: bài làm = [[ảnh, từ] | null…]. MỖI ĐÁP ÁN là một câu — đúng khi từ đó nằm
+         trên đúng ảnh (thứ tự không tính, mỗi thẻ từ chỉ khớp một đáp án). */
+      case 'nhom': {
+        const dung = khopNhom(bl.map(x => Array.isArray(x) ? x : null), dapAn).dung;
+        return ketQua(dung);
+      }
+
       case 'oChu':
         return ketQua(dapAn.answers.map((a, i) => {
           const v = String(bl[i] == null ? '' : bl[i]).trim().normalize('NFC').toUpperCase();
@@ -543,6 +567,16 @@
     // "a/an") — tách theo "/" thì "a/an" ∉ ['a','an'] ⇒ bị chấm SAI trong khi app chấm ĐÚNG.
     if (b && b === chuanChuoi(ans)) return true;
     return ds.indexOf(b) >= 0;
+  }
+  /* `the` = [[ảnh, từ] | null…]. Trả `dung` (theo đáp án) + `trung` (theo thẻ từ — dùng để tô màu). */
+  function khopNhom(the, dapAn) {
+    const trung = the.map(() => false);
+    const dung = dapAn.answers.map((a, i) => {
+      const k = the.findIndex((t, j) => t && !trung[j] && t[0] === dapAn.cells[i] && khopChuoi(t[1], a));
+      if (k >= 0) trung[k] = true;
+      return k >= 0;
+    });
+    return { dung, trung };
   }
   /* Câu viết: `ans` là MẢNG phương án gợi ý. KHÔNG tách theo "/" — câu tiếng Anh có dấu gạch
      chéo thật ("and/or"), mà đáp án nhiều phương án ở đây đã là mảng sẵn. */
@@ -617,7 +651,18 @@
       }
       case 'gap-fill': return ds('.gf-drop').map(chip);
       case 'spk-reading-part6': case 'ket-reading-part8': return ds('.wd-in').map(i => (i.value || '').trim() || null);
-      case 'pic-match': return ds('.pm-box').map(chip);
+      case 'pic-match': {
+        const wrap = sl.querySelector('.pm-wrap.pm-dropimg');
+        if (!wrap) return ds('.pm-box').map(chip);
+        /* Thả vào ảnh: [ảnh, từ] cho mỗi thẻ đã thả, đệm null cho đủ số từ cần ghép (⇒ soCauChuaLam). */
+        const ra = [];
+        ds('.pm-cell').forEach((cell, j) => {
+          [].slice.call(cell.querySelectorAll('.ww-chip')).forEach(c => ra.push([j, c.dataset.w || '']));
+        });
+        const can = Number(wrap.dataset.need) || 0;
+        while (ra.length < can) ra.push(null);
+        return ra;
+      }
 
       case 'word-web':
         if (ds('.ww-xword').length) return ds('.ww-xword').map(w => w.classList.contains('ww-xon') ? 1 : 0);
@@ -816,6 +861,18 @@
         ds('.ww-chip').forEach(c => c.classList.add('locked'));
         break;
       case 'pic-match':
+        if (sl.querySelector('.pm-wrap.pm-dropimg')) {
+          /* Thả vào ảnh: tô theo THẺ TỪ (cần khóa để biết thẻ nào nằm đúng ảnh). */
+          const the = [], chips = [];
+          ds('.pm-cell').forEach((cell, j) => {
+            [].slice.call(cell.querySelectorAll('.ww-chip')).forEach(c => { the.push([j, c.dataset.w || '']); chips.push(c); });
+          });
+          const tr = (lo && lo.kieu === 'nhom') ? khopNhom(the, lo).trung : null;
+          chips.forEach((c, k) => { c.classList.remove('ok', 'bad'); if (tr) c.classList.add(tr[k] ? 'ok' : 'bad'); });
+          ds('.pm-box').forEach(b => { b.dataset.graded = '1'; });
+          ds('.ww-chip').forEach(c => c.classList.add('locked'));
+          break;
+        }
         ds('.pm-box').forEach((d, i) => toChip(d, dung[i]));
         break;
 

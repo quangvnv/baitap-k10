@@ -306,6 +306,18 @@
 
       /* ── Kéo từ trong bảng vào chỗ trống: phương án = chính bảng từ ──────────────────────── */
       case 'gap-fill': case 'pic-match': case 'ket-reading-part7': case 'ket-reading-part3-16-20': {
+        /* Ghép từ với ảnh "thả vào ảnh": mỗi TỪ là một câu, phương án = các ảnh (ảnh học viên đã thả vào). */
+        if (layout === 'pic-match' && da && da.kieu === 'nhom') {
+          const anh = ds('.pm-cell').map((c, j) => ({ k: String(j),
+            chu: 'Ảnh ' + (chu(c.querySelector('.pm-lbl')) || (j + 1)) }));
+          da.answers.forEach((a, i) => {
+            rows.push({
+              raw: i, nhan: String(a), pa: anh,
+              nhom: { tu: a, anh: da.cells[i] }, dungKeys: new Set([String(da.cells[i])]),
+            });
+          });
+          break;
+        }
         const kp3 = layout === 'ket-reading-part3-16-20';   // hội thoại — CÙNG markup .kp7-* (§32.45)
         const drop = layout === 'gap-fill' ? ds('.gf-drop')
           : layout === 'pic-match' ? ds('.pm-box')
@@ -496,6 +508,11 @@
     const bl = (baiLam || []).find(x => x && x.slideIdx === slideIdx);
     const m = bl && Array.isArray(bl.baiLam) ? bl.baiLam : null;
     if (!m) return null;
+    if (row.nhom) {                       /* bài làm = [[ảnh, từ] | null…] → ảnh đã thả từ này (ưu tiên ảnh đúng) */
+      const co = m.filter(x => Array.isArray(x) && phuongAn(row.nhom.tu).concat(chuan(row.nhom.tu)).indexOf(chuan(x[1])) >= 0);
+      const o = co.find(x => x[0] === row.nhom.anh) || co[0];
+      return o ? o[0] : null;
+    }
     if (row.web) {
       const w = m[row.web.wi];
       return Array.isArray(w) ? w[row.web.ci] : null;
