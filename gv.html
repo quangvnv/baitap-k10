@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
 <title>Bảng theo dõi — Cán bộ, giảng viên</title>
 <link rel="stylesheet" href="trang.css?v=54">
-<link rel="stylesheet" href="gv.css?v=54">
+<link rel="stylesheet" href="gv.css?v=55">
 <link rel="stylesheet" href="gv-ranking.css?v=7">
 <!-- Three.js cho màn Ranking 3D (gv-ranking-3d.js nạp lười) — import map phải đứng TRƯỚC mọi module -->
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
@@ -27,6 +27,7 @@
 <nav id="thanhTab" class="tabbar an">
   <button class="pill dang" type="button" data-tab="phien">Phiên bài tập</button>
   <button class="pill" type="button" data-tab="theodoi">Theo dõi lớp</button>
+  <button class="pill" type="button" data-tab="maytu">Đám mây từ</button>
   <button class="pill an" type="button" data-tab="taikhoan" id="tabTaiKhoan">Tài khoản</button>
   <button class="pill an" type="button" data-tab="dungluong" id="tabDungLuong">Dung lượng</button>
 </nav>
@@ -231,6 +232,43 @@
 
 <!-- ══ TAB 4 · DUNG LƯỢNG (chỉ vai trò Quản trị — §41.23) ═════════════════════════════════════
      Supabase qua RPC dung_luong() · GitHub qua API công khai (không token) · dọn dữ liệu cũ. -->
+<div id="manMT" class="man-full an">
+  <header class="tb">
+    <b>Đám mây từ</b>
+    <span class="giua"></span>
+    <button id="mtMoi" class="bt" type="button">↻ Làm mới</button>
+  </header>
+  <div class="vung">
+    <table class="bang mt-bang">
+      <thead><tr>
+        <th style="width:50px">STT</th><th style="width:80px">Mã</th><th style="width:150px">Ngày tạo</th>
+        <th style="width:90px">Người gửi</th><th style="width:170px">Trạng thái</th><th>Câu hỏi</th><th style="width:80px">Thao tác</th>
+      </tr></thead>
+      <tbody id="mtBody"></tbody>
+    </table>
+  </div>
+</div>
+<div id="manMTct" class="man-full an">
+  <header class="tb">
+    <button id="mtLui" class="bt" type="button">‹ Quay lại</button>
+    <b id="mtTieuDe"></b>
+    <span id="mtTom" class="mo-nhat"></span>
+    <span class="giua"></span>
+    <button id="mtPng" class="bt" type="button">Lưu ảnh PNG</button>
+    <button id="mtXoaTL" class="bt" type="button">Xoá câu trả lời</button>
+    <button id="mtXoaCt" class="bt bt-do" type="button">Xoá phiên</button>
+  </header>
+  <div id="mtCauHoi" class="mt-cauhoi"></div>
+  <div class="mt-than">
+    <div class="mt-cloud"><canvas id="mtCv"></canvas></div>
+    <div class="vung mt-ds">
+      <table class="bang">
+        <thead><tr><th style="width:44px">STT</th><th>Từ</th><th style="width:70px">Số người</th></tr></thead>
+        <tbody id="mtTuBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
 <div id="manDL" class="man-full an">
   <header class="tb">
     <b>Dung lượng lưu trữ</b>
@@ -385,11 +423,12 @@
 <script src="cauhinh.js?v=53"></script>
 <script src="qr.js?v=53"></script>
 <script src="cham-diem.js?v=54"></script>
-<script src="gv.js?v=58"></script>
+<script src="gv.js?v=59"></script>
 <script src="gv-ranking.js?v=28"></script>
 <script src="gv-chua-bai.js?v=54"></script>
 <script src="gv-theo-doi.js?v=53"></script>
 <script src="admin.js?v=53"></script>
 <script src="gv-dung-luong.js?v=53"></script>
+<script src="gv-may-tu.js?v=1"></script>
 </body>
 </html>

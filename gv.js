@@ -162,7 +162,7 @@ async function sauDangNhap(email) {
 
   // admin.html cũ chuyển hướng sang gv.html#taikhoan ⇒ mở thẳng tab đó nếu có quyền.
   const muon = location.hash.slice(1);
-  const moDuoc = muon === 'theodoi' || ((muon === 'taikhoan' || muon === 'dungluong') && laAdmin);
+  const moDuoc = muon === 'theodoi' || muon === 'maytu' || ((muon === 'taikhoan' || muon === 'dungluong') && laAdmin);
   await doiTab(moDuoc ? muon : 'phien');
   // Chấm đỏ trên nút tab Dung lượng khi có hạn mức ≥80% — chạy nền, không chặn việc vào trang.
   if (laAdmin && window.DungLuong && muon !== 'dungluong') window.DungLuong.kiemNen();
@@ -297,7 +297,7 @@ $('btRa').addEventListener('click', () => {
   TOKEN = null; TOI = null; PHIEN_HIEN = null;
   try { localStorage.removeItem(KHOA_TOKEN); } catch { }
   dungNhip();
-  ['manDS', 'manCT', 'manCB', 'manTD', 'manHV', 'manTK', 'manDL', 'thanhTren', 'thanhTab'].forEach(id => hien(id, false));
+  ['manDS', 'manCT', 'manCB', 'manTD', 'manHV', 'manTK', 'manDL', 'manMT', 'manMTct', 'thanhTren', 'thanhTab'].forEach(id => hien(id, false));
   hien('manVao', true);
   $('oMk').value = '';
   location.hash = '';
@@ -314,9 +314,10 @@ async function doiTab(ten) {
   location.hash = ten === 'phien' ? '' : '#' + ten;
   // Rời tab Phiên thì THÔI hỏi lại máy chủ — 2 tab kia là màn xem tổng kết, không cần nhịp.
   if (ten !== 'phien') dungNhip();
-  ['manDS', 'manCT', 'manCB', 'manTD', 'manHV', 'manTK', 'manDL'].forEach(id => hien(id, false));
+  ['manDS', 'manCT', 'manCB', 'manTD', 'manHV', 'manTK', 'manDL', 'manMT', 'manMTct'].forEach(id => hien(id, false));
   if (ten === 'taikhoan') { hien('manTK', true); if (window.QuanTri) await window.QuanTri.mo(); return; }
   if (ten === 'dungluong') { hien('manDL', true); if (window.DungLuong) await window.DungLuong.mo(); return; }
+  if (ten === 'maytu') { if (window.MayTu) await window.MayTu.mo(); return; }
   if (ten === 'theodoi') { if (window.TheoDoi) await window.TheoDoi.mo(); return; }
   await veDS();
 }
