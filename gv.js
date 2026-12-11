@@ -409,6 +409,12 @@ async function veDS() {
   veBangDS();
 }
 
+function ngayMo(t) {
+  const d = new Date(t); if (isNaN(d)) return '';
+  const h = (n) => ('0' + n).slice(-2);
+  return h(d.getDate()) + '/' + h(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + h(d.getHours()) + ':' + h(d.getMinutes());
+}
+
 function veBangDS() {
   const { theoPhien, tenGv, laAdmin } = DS_CACHE;
   dungLoc();
@@ -431,6 +437,7 @@ function veBangDS() {
     return `<tr data-id="${p.id}" class="co-tro">
       <td class="giua mo-nhat">${i + 1}</td>
       <td>${esc(p.bai_tap ? p.bai_tap.ten : '—')}</td>
+      <td class="giua">${ngayMo(p.mo_luc)}</td>
       ${oGv(p)}
       <td class="giua">${esc(p.ma_lop)}</td>
       <td class="giua">${p.kieu === 'tai_lop' ? 'Tại lớp' : 'Về nhà'}</td>
