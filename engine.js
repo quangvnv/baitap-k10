@@ -21,6 +21,7 @@ function rmcqItems(root){ return [...root.querySelectorAll('.question-item')]; }
 /* ── rmcqRevealItem — trích từ baigiang-soan.js ── */
 function rmcqRevealItem(item, on){
   const ans=+item.dataset.answer, picked=item.dataset.picked;
+  if(!on && !item.dataset.shown) return;  // chưa hé lộ thì không có gì để thu lại
   if(on) delete item.dataset.graded;      // hé lộ GHI ĐÈ kết quả chấm của HV làm trên bảng (§32.27.3)
   item.querySelectorAll('.option-item').forEach(o=>{
     const oi=+o.dataset.oi, inp=o.querySelector('input');
