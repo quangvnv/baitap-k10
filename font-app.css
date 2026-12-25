@@ -1,0 +1,25 @@
+/* ⚠⚠⚠ FILE TỰ SINH — ĐỪNG SỬA Ở ĐÂY ⚠⚠⚠
+   Nguồn: src/renderer/css/font-app.css
+   Sửa ở nguồn rồi chạy: node tools/dong-bo-web.js   (§41.10) */
+/* font-app.css — PHÔNG GIAO DIỆN TOÀN APP: Be Vietnam Pro (chốt 03/10/2026).
+   NGUỒN DUY NHẤT khai @font-face. Được @import ở ĐẦU 4 file CSS gốc
+   (lich-giang.css · landing.css · entry.css · baigiang.css) — mỗi file đó khai
+   --font-base = 'Be Vietnam Pro', … rồi mọi rule khác dùng var(--font-base).
+   Tệp phông kèm app ở fonts/be-vietnam-pro/ (giấy phép SIL OFL 1.1) ⇒ chạy offline,
+   máy CB/GV không cần cài phông. Cố ý KHÔNG dùng local(): mọi máy dùng đúng một bản tệp. */
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 400; font-style: normal; font-display: swap;
+  src: url('phong/BeVietnamPro-Regular.woff') format('woff'); }
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 400; font-style: italic; font-display: swap;
+  src: url('phong/BeVietnamPro-Italic.woff') format('woff'); }
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 500; font-style: normal; font-display: swap;
+  src: url('phong/BeVietnamPro-Medium.woff') format('woff'); }
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 500; font-style: italic; font-display: swap;
+  src: url('phong/BeVietnamPro-MediumItalic.woff') format('woff'); }
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 600; font-style: normal; font-display: swap;
+  src: url('phong/BeVietnamPro-SemiBold.woff') format('woff'); }
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 600; font-style: italic; font-display: swap;
+  src: url('phong/BeVietnamPro-SemiBoldItalic.woff') format('woff'); }
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 700 900; font-style: normal; font-display: swap;
+  src: url('phong/BeVietnamPro-Bold.woff') format('woff'); }
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 700 900; font-style: italic; font-display: swap;
+  src: url('phong/BeVietnamPro-BoldItalic.woff') format('woff'); }

@@ -1,0 +1,7 @@
+Be Vietnam Pro
+Copyright 2021 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is available with a FAQ at: https://scripts.sil.org/OFL
+
+Files here are the original TTF files repackaged as WOFF.

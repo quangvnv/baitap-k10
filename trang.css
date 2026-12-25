@@ -37,7 +37,9 @@
   --cam: #ef6c00;
   --do: #d32f2f;
   --r: 6px;
-  --font: 'Segoe UI', 'Helvetica Neue', Roboto, Arial, sans-serif;
+  /* index.html nạp baigiang.css ⇒ --font-base = Be Vietnam Pro như giao diện app (§46). gv/admin không nạp
+     file đó nên giữ Segoe UI. Nội dung slide (.sl) cũng giữ Segoe UI — phông mới rộng hơn, tràn bài đã soạn. */
+  --font: var(--font-base, 'Segoe UI', 'Helvetica Neue', Roboto, Arial, sans-serif);
 
   /* ── gradient nút (glossy §8) ─────────────────────────────────────────────────────────── */
   --grad-btn: linear-gradient(180deg, #3E8FD8 0%, #1A6FBF 55%, #1660AB 100%);
