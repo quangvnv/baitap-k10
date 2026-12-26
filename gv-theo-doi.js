@@ -93,9 +93,8 @@
         api('/rest/v1/lop_hv?select=ma_hv&ma_lop=eq.' + encodeURIComponent(lop)),
       ]);
       if (phien.length) {
-        const ids = phien.map(p => p.id).join(',');
-        luot = await api('/rest/v1/luot?select=phien_id,ma_hv,khach,diem,so_dung,tong,qs,lan,bat_dau,nop_luc'
-          + '&phien_id=in.(' + ids + ')');
+        luot = await window.WebGV.taiLuot('phien_id,ma_hv,khach,diem,so_dung,tong,qs,lan,bat_dau,nop_luc',
+          phien.map(p => p.id));
       }
     } catch (e) { bao(e.message, 'nhac'); $('tdTom').textContent = '—'; return; }
 

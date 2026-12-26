@@ -66,6 +66,26 @@ async function api(duong, tuyChon = {}) {
   return kq;
 }
 
+/* Tải ĐỦ lượt làm của nhiều phiên. Máy chủ cắt mỗi lời gọi ở 1.000 dòng mà KHÔNG báo lỗi ⇒ tải một
+   lần thì phiên rơi vào phần bị cắt hiện "0 bài nộp" dù cả lớp đã nộp (§41.41).
+   Đi tiếp từ `id` cuối cùng, dừng khi trang RỖNG (đừng so với cỡ trang: máy chủ có thể đặt trần
+   thấp hơn). Chia nhóm phiên để địa chỉ không quá dài. Lỗi giữa chừng thì NÉM, không trả nửa vời. */
+async function taiLuot(cot, idPhien) {
+  const kq = [];
+  for (let i = 0; i < idPhien.length; i += 100) {
+    const goc = '/rest/v1/luot?select=id,' + cot + '&phien_id=in.(' + idPhien.slice(i, i + 100).join(',') + ')'
+      + '&order=id.asc&limit=1000';
+    let cuoi = '';
+    for (;;) {
+      const trang = await api(goc + (cuoi ? '&id=gt.' + cuoi : ''));
+      if (!trang.length) break;
+      for (const l of trang) kq.push(l);
+      cuoi = trang[trang.length - 1].id;
+    }
+  }
+  return kq;
+}
+
 /* Mặt tiền dùng chung cho admin.js + gv-theo-doi.js — đừng để tab khác tự dựng lại phiên đăng
    nhập. `moPhien` để tab "Theo dõi lớp" bấm tiêu đề cột là nhảy sang chi tiết phiên đó. */
 /* Xoá file trong kho media bt-media (ảnh/audio của bài tập, §41.34). `ten` = tên đầy đủ trong
@@ -87,7 +107,7 @@ async function xoaTep(ten) {
   return so;
 }
 
-window.WebGV = { api, bao, esc, $, hien, toi: () => TOI, moPhien, veChiTiet, xoaTep };
+window.WebGV = { api, taiLuot, bao, esc, $, hien, toi: () => TOI, moPhien, veChiTiet, xoaTep };
 
 /* Màn chữa bài quay về chi tiết phiên — phải BẬT LẠI nhịp hỏi máy chủ, nếu không bảng đứng
    im mà nhìn vẫn như đang chạy. */
@@ -382,12 +402,11 @@ async function veDS() {
       + (loc ? '&trang_thai=eq.' + loc : ''));
   } catch (e) { bao(e.message, 'nhac'); return; }
 
-  // Đếm bài nộp + điểm trung bình cho từng phiên (một lời gọi, lọc phía máy)
-  let luot = [];
+  // Đếm bài nộp + điểm trung bình cho từng phiên (lọc phía máy)
+  let luot = [], luotLoi = false;
   if (ds.length) {
-    const ids = ds.map(p => p.id).join(',');
-    try { luot = await api('/rest/v1/luot?select=phien_id,ma_hv,diem,nop_luc&phien_id=in.(' + ids + ')'); }
-    catch { luot = []; }
+    try { luot = await taiLuot('phien_id,ma_hv,diem,nop_luc', ds.map(p => p.id)); }
+    catch (e) { luotLoi = true; bao('Không tải được số bài nộp và điểm: ' + e.message, 'nhac'); }
   }
   const theoPhien = {};
   luot.filter(l => l.nop_luc).forEach(l => {
@@ -405,7 +424,7 @@ async function veDS() {
       (await api('/rest/v1/nguoi_dung?select=id,ten,viet_tat')).forEach(n => { tenGv[n.id] = n; });
     } catch { tenGv = {}; }
   }
-  DS_CACHE = { ds, theoPhien, tenGv, laAdmin };
+  DS_CACHE = { ds, theoPhien, tenGv, laAdmin, luotLoi };
   veBangDS();
 }
 
@@ -416,7 +435,7 @@ function ngayMo(t) {
 }
 
 function veBangDS() {
-  const { theoPhien, tenGv, laAdmin } = DS_CACHE;
+  const { theoPhien, tenGv, laAdmin, luotLoi } = DS_CACHE;
   dungLoc();
   const ds = DS_CACHE.ds.filter(p => locKhop(p, LOC_THU_TU));
   $('thGv').classList.toggle('an', !laAdmin);
@@ -442,8 +461,8 @@ function veBangDS() {
       <td class="giua">${esc(p.ma_lop)}</td>
       <td class="giua">${p.kieu === 'tai_lop' ? 'Tại lớp' : 'Về nhà'}</td>
       <td class="giua ma">${esc(p.ma_phien)}</td>
-      <td class="giua">${dsD.length}</td>
-      <td class="giua diem-o">${tb}</td>
+      <td class="giua">${luotLoi ? '?' : dsD.length}</td>
+      <td class="giua diem-o">${luotLoi ? '?' : tb}</td>
       <td class="giua">${p.trang_thai === 'mo' ? '<span class="cham-mo"></span>Đang mở' : '<span class="mo-nhat">Đã đóng</span>'}</td>
       <td class="giua">${laCuaToi(p) ? `<button class="bt bt-nho bt-do bt-xoa" type="button" data-xoa="${p.id}"
         ${p.trang_thai === 'mo' ? 'disabled title="Đóng phiên trước khi xoá"' : 'title="Xoá phiên này"'}>${ICON_XOA}</button>` : ''}</td>
