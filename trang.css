@@ -591,6 +591,7 @@ select.o {
   .san .sl .sl1-imgs .option-item.sl1-opt { min-width: 0 !important; margin-bottom: 0; padding: 4px; }
   .san .sl .sl1-img { min-width: 0; max-width: 100% !important; width: 100% !important; height: auto !important; }
   .san .sl .sl1-main .sl1-img { width: auto !important; max-height: 55vh; }
+  .san .sl .sl1-rbody { display: block !important; }   /* Reading S1: ảnh trên, đáp án dưới */
   .san .sl .explanation-section.sl1-ts { flex: 0 0 auto !important; height: auto !important; }
   .san .sl .explanation-section.sl1-ts:not(.show) { display: none !important; }
 

@@ -59,3 +59,16 @@
 .sl .sl1-hl{padding:0 2px;border-radius:3px}
 .sl .sl1-hl-1{background:#fff3a0}
 .sl .sl1-hl-2{background:#b3e5fc}
+
+/* Dạng ĐỌC — Reading S1 (.sl1-read, §32.61): ảnh trái, đáp án chữ xếp dọc bên phải; chữ dài thì cột đáp án tự cuộn */
+.sl .sl1-read .sl1-qrow{flex:0 0 auto;height:auto}
+.sl .sl1-rbody{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:10px}
+.sl .sl1-read .sl1-main{height:100%;min-width:0}
+.sl .sl1-read .options-container.sl1-txt{height:auto;max-height:100%;align-self:center;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+.sl .sl1-read .sl1-txt .option-item{flex:0 0 auto;height:auto;justify-content:flex-start;font-weight:400;overflow:visible;padding:10px}
+.sl .sl1-read .sl1-txt::-webkit-scrollbar{width:4px}
+.sl .sl1-read .sl1-txt::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* Bài nghe Listening S2 trên layout Trắc nghiệm (mcq-list, §32.61): đề dẫn đầu danh sách + audioscript ở câu cuối */
+.sl .ls2-desc{flex:0 0 auto;padding:5px;font-size:calc(15px * var(--bgz,1));line-height:1.5}
+.sl .ls2-tape{font-style:normal;line-height:1.5}
