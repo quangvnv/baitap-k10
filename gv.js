@@ -711,8 +711,11 @@ $('btTai').addEventListener('click', async () => {
    cứng tên repo — đổi chỗ đặt trang là mã QR tự đúng theo.
    ⚠ `?p=` còn tiện thêm một việc: URL khác nhau nên BỎ QUA cache 10 phút của index.html trên
    GitHub Pages (§41.19) — học viên không dính bản cũ. */
+const TRANG_THAT = 'https://k10.vn/';
 function diaChiVaoBai(ma) {
-  const u = new URL('index.html', location.href);
+  // Bản thử mở từ ổ cứng (app: "Thử bản trang theo dõi trong máy") ⇒ location là file:///…,
+  // điện thoại học viên không mở được ⇒ QR phải trỏ về trang thật.
+  const u = new URL('index.html', location.protocol === 'file:' ? TRANG_THAT : location.href);
   u.search = '';                 // bỏ ?debug=1 hay tham số lạ đang có trên trang GV
   u.hash = '';
   u.searchParams.set('p', ma);
